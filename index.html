@@ -498,8 +498,8 @@ let members = [];
 async function loadData() {
   if (!db) { renderAll(); return; }
   const { data: mData, error: mErr } = await db.from('members').select('*').order('id');
-  const { data: sData } = await db.from('schedules').select('*');
-  if (mErr) { console.error(mErr); return; }
+  const { data: sData, error: sErr } = await db.from('schedules').select('*');
+  if (mErr || sErr) { alert('자료를 불러오지 못했습니다: ' + (mErr || sErr).message); return; }
   members = (mData || []).map(m => ({
     id: m.id,
     name: m.name,
@@ -595,6 +595,7 @@ async function confirmTime() {
     { member_id: memberId, date: dateStr, time: selTime, status: selStatus, updated_at: new Date().toISOString() },
     { onConflict: 'member_id,date' }
   );
+  if (error) { alert('예약 저장 실패: ' + error.message); return; }
   const m = members.find(x => x.id === memberId);
   if (m) m.times[dateStr] = { time: selTime, status: selStatus };
   renderAll();
